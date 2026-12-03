@@ -11,6 +11,7 @@
 
 > **Interactive Quick Jump:**
 > [🚀 Live Links](#-live-deployments) ·
+> [🖼️ Visual Gallery & Audit QC](#%EF%B8%8F-visual-gallery-audit-qc-overlays--benchmarks) ·
 > [🎨 How Overlays & Masks Are Generated](#-how-overlays--segmentation-masks-are-generated) ·
 > [🧑‍⚕️ Patient Coverage (Done vs Not Done)](#-patient-coverage-how-many-patients-were-tested-vs-not) ·
 > [📜 GitHub Repo History](#-github-repository-history) ·
@@ -26,6 +27,47 @@
 | **Clinical Radiology UI** | Vercel / Render | [neuroscan-ai.vercel.app](https://neuroscan-ai.vercel.app) | Interactive PACS viewer, presets, 3D WebGL mesh |
 | **Inference & API Server** | Render (Docker) | [neuroscan-ai-backend-nsvg.onrender.com](https://neuroscan-ai-backend-nsvg.onrender.com/api/status) | FastAPI + CPU PyTorch (512MB RAM optimized) |
 | **Complete Repo Chronicle** | GitHub Docs | [docs/history/REPO_HISTORY.md](docs/history/REPO_HISTORY.md) | Why it was built, all 6 phases, all 25 commits |
+
+---
+
+## 🖼️ Visual Gallery: Audit QC, Overlays & Benchmarks
+
+### 1. Stage 4C Independent Audit — Multi-Planar Visual QC (`reports/audit/`)
+Full-volume 3D U-Net inspection on independent validation subject `BraTS-GLI-00481-000` across Axial, Coronal, and Sagittal planes:
+
+![Stage 4C Visual QC Montage](reports/audit/visual_qc_montage.png)
+
+| Axial Plane (Z) | Coronal Plane (Y) | Sagittal Plane (X) |
+| :---: | :---: | :---: |
+| ![Axial QC](reports/audit/visual_qc_axial.png) | ![Coronal QC](reports/audit/visual_qc_coronal.png) | ![Sagittal QC](reports/audit/visual_qc_sagittal.png) |
+
+<details>
+<summary><strong>📊 2. 2D Clinical ResNet-50 Multi-Center Confusion Matrices (N = 1,914 Scans)</strong></summary>
+
+| Consolidated Multi-Center Matrix (94.67%) | Clinical ResNet-50 Base Matrix |
+| :---: | :---: |
+| ![Consolidated Benchmark](results/consolidated_joint_benchmark_matrix.png) | ![Clinical ResNet50](results/clinical_resnet50_confusion_matrix.png) |
+
+| Domain-Adapted Final Matrix | External Hospital Generalization |
+| :---: | :---: |
+| ![Domain Adapted](results/domain_adapted_final_matrix.png) | ![External Hospital](results/external_hospital_generalization_matrix.png) |
+
+</details>
+
+<details>
+<summary><strong>🧠 3. 3D Brain-Mask Constraint & BraTS Diagnostic Slice Overlays (reports/figures/)</strong></summary>
+
+**Intracranial Brain-Mask Post-Processing Comparison (`exp2_brain_mask_multiview_comparison.png`):**
+![Brain Mask Multiview](reports/figures/exp2_brain_mask_multiview_comparison.png)
+
+| Case 001 (`BraTS-GLI-00000-000` Axial z=74) | Case 002 (`BraTS-GLI-00002-000` Axial z=78) |
+| :---: | :---: |
+| ![Case 001 Diagnostic](reports/figures/case_001_axial_diagnostic_z74.png) | ![Case 002 Diagnostic](reports/figures/case_002_axial_diagnostic_z78.png) |
+
+**Milestone Visual QC Montage:**
+![Milestone Visual QC Montage](reports/figures/milestone_visual_qc_montage.png)
+
+</details>
 
 ---
 
