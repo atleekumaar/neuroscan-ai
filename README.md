@@ -23,66 +23,79 @@
 
 ## 🖼️ Visual Gallery: Mask Overlays, Audit QC & Benchmarks
 
-### 1. Stage 4C Independent Audit — Multi-Planar Visual QC (`reports/audit/`)
-Full-volume 3D U-Net inspection on independent validation subject `BraTS-GLI-00481-000` across Axial, Coronal, and Sagittal planes:
+> **Workflow Shown Below:** Raw 3D MRI $\longrightarrow$ **Segmentation Mask / Intracranial Brain Mask Generated** $\longrightarrow$ **Resulting Multi-Planar Overlays & Quantitative Validation**.  
+> Every 3-plane comparison below is aligned side-by-side in strict anatomical order: **1. Coronal (Y) | 2. Sagittal (X) | 3. Horizontal / Axial (Z)**.
 
+### 1. Stage 4C Audit Results — After 3D Mask Generation (`BraTS-GLI-00481-000`)
+After running full-volume 3D U-Net sliding-window inference (`64×64×64`, 50% overlap), these multi-planar segmentation mask overlays were produced against expert ground truth:
+
+| 1. Coronal Plane (Y) | 2. Sagittal Plane (X) | 3. Horizontal / Axial Plane (Z) |
+| :---: | :---: | :---: |
+| ![Coronal QC](reports/audit/visual_qc_coronal.png) | ![Sagittal QC](reports/audit/visual_qc_sagittal.png) | ![Horizontal Axial QC](reports/audit/visual_qc_axial.png) |
+
+**Full Multi-Planar Audit Montage (Stage 4C Summary View):**
 ![Stage 4C Visual QC Montage](reports/audit/visual_qc_montage.png)
 
-| Axial Plane (Z) | Coronal Plane (Y) | Sagittal Plane (X) |
+---
+
+### 2. Intracranial Brain-Mask Constraint — Resulting False-Positive Suppression
+After generating and applying the 3D intracranial brain mask (`construct_intracranial_mask` + `apply_intracranial_mask`), extra-cranial false-positive voxels outside the skull boundary were eliminated:
+
+| 1. Coronal Mask Result (`y=148`) | 2. Multi-View Before vs. After Mask | 3. Horizontal / Axial Mask Result (`z=91`) |
 | :---: | :---: | :---: |
-| ![Axial QC](reports/audit/visual_qc_axial.png) | ![Coronal QC](reports/audit/visual_qc_coronal.png) | ![Sagittal QC](reports/audit/visual_qc_sagittal.png) |
+| ![Exp 2 Coronal](reports/figures/exp2_brain_mask_coronal_y148.png) | ![Brain Mask Multiview Comparison](reports/figures/exp2_brain_mask_multiview_comparison.png) | ![Exp 2 Axial](reports/figures/exp2_brain_mask_axial_z91.png) |
 
-### 2. Generated BraTS Mask Overlays & Brain-Mask Comparisons (`reports/figures/`)
-Real segmentation mask overlays generated on BraTS 2023 patients and intracranial brain-masking comparisons:
-
-| Case 001 (`BraTS-GLI-00000-000` Axial z=74) | Case 002 (`BraTS-GLI-00002-000` Axial z=78) |
-| :---: | :---: |
-| ![Case 001 Diagnostic](reports/figures/case_001_axial_diagnostic_z74.png) | ![Case 002 Diagnostic](reports/figures/case_002_axial_diagnostic_z78.png) |
-
-![Brain Mask Multiview Comparison](reports/figures/exp2_brain_mask_multiview_comparison.png)
-
-<details>
-<summary><strong>🔍 Expand All Generated Slice Overlays & Diagnostic Figures (15 Additional Images)</strong></summary>
-
-**A. Case 001 (`BraTS-GLI-00000-000`) Multi-Planar Positive & Negative Slices:**
-| Plane | Positive Tumor Slice | Negative Control Slice |
-| :--- | :---: | :---: |
-| **Axial** | ![Case 001 Axial Pos](reports/figures/case_001_axial_positive_slice_74.png) | ![Case 001 Axial Neg](reports/figures/case_001_axial_negative_slice_104.png) |
-| **Coronal** | ![Case 001 Coronal Pos](reports/figures/case_001_coronal_positive_slice_151.png) | ![Case 001 Coronal Neg](reports/figures/case_001_coronal_negative_slice_84.png) |
-| **Sagittal** | ![Case 001 Sagittal Pos](reports/figures/case_001_sagittal_positive_slice_104.png) | ![Case 001 Sagittal Neg](reports/figures/case_001_sagittal_negative_slice_141.png) |
-
-**B. Case 002 (`BraTS-GLI-00002-000`) Multi-Planar Positive & Negative Slices:**
-| Plane | Positive Tumor Slice | Negative Control Slice |
-| :--- | :---: | :---: |
-| **Axial** | ![Case 002 Axial Pos](reports/figures/case_002_axial_positive_slice_78.png) | ![Case 002 Axial Neg](reports/figures/case_002_axial_negative_slice_125.png) |
-| **Coronal** | ![Case 002 Coronal Pos](reports/figures/case_002_coronal_positive_slice_139.png) | ![Case 002 Coronal Neg](reports/figures/case_002_coronal_negative_slice_71.png) |
-| **Sagittal** | ![Case 002 Sagittal Pos](reports/figures/case_002_sagittal_positive_slice_94.png) | ![Case 002 Sagittal Neg](reports/figures/case_002_sagittal_negative_slice_156.png) |
-
-**C. Brain-Mask Slice Overlays & Milestone Montage:**
-| Exp 2 Axial (`z=91`) | Exp 2 Coronal (`y=148`) |
-| :---: | :---: |
-| ![Exp 2 Axial](reports/figures/exp2_brain_mask_axial_z91.png) | ![Exp 2 Coronal](reports/figures/exp2_brain_mask_coronal_y148.png) |
-
+**Milestone Visual QC Montage (Post-Masking Evaluation):**
 ![Milestone Visual QC Montage](reports/figures/milestone_visual_qc_montage.png)
 
-</details>
+---
 
-<details>
-<summary><strong>📊 3. Expand All 2D Multi-Center Confusion Matrices (7 Plots in <code>results/</code>)</strong></summary>
+### 3. Patient Case 001 (`BraTS-GLI-00000-000`) — Generated Mask Overlay Results
 
-| Consolidated Joint Benchmark ($N=1,914$, 94.67%) | Clinical ResNet-50 Confusion Matrix |
-| :---: | :---: |
-| ![Consolidated Benchmark](results/consolidated_joint_benchmark_matrix.png) | ![Clinical ResNet50](results/clinical_resnet50_confusion_matrix.png) |
-
-| Domain-Adapted Final Matrix | External Hospital Generalization |
-| :---: | :---: |
-| ![Domain Adapted](results/domain_adapted_final_matrix.png) | ![External Hospital](results/external_hospital_generalization_matrix.png) |
-
-| Balanced External Matrix | Final Clinical CLAHE Matrix | Threshold Optimized Matrix |
+**A. Tumor-Positive Slices (Generated Mask Overlays across all 3 planes):**
+| 1. Coronal (`slice 151`) | 2. Sagittal (`slice 104`) | 3. Horizontal / Axial (`slice 74`) |
 | :---: | :---: | :---: |
-| ![Balanced External](results/balanced_external_matrix.png) | ![Final CLAHE](results/final_clinical_clahe_matrix.png) | ![Threshold Optimized](results/threshold_optimized_matrix.png) |
+| ![Case 001 Coronal Pos](reports/figures/case_001_coronal_positive_slice_151.png) | ![Case 001 Sagittal Pos](reports/figures/case_001_sagittal_positive_slice_104.png) | ![Case 001 Axial Pos](reports/figures/case_001_axial_positive_slice_74.png) |
 
-</details>
+**B. Tumor-Negative Control Slices (Zero-Mask Verification across all 3 planes) & Diagnostic Axial View:**
+| 1. Coronal Control (`slice 84`) | 2. Sagittal Control (`slice 141`) | 3. Horizontal / Axial Control (`slice 104`) |
+| :---: | :---: | :---: |
+| ![Case 001 Coronal Neg](reports/figures/case_001_coronal_negative_slice_84.png) | ![Case 001 Sagittal Neg](reports/figures/case_001_sagittal_negative_slice_141.png) | ![Case 001 Axial Neg](reports/figures/case_001_axial_negative_slice_104.png) |
+
+| Case 001 Diagnostic Horizontal / Axial Overlay (`z=74`) |
+| :---: |
+| ![Case 001 Diagnostic](reports/figures/case_001_axial_diagnostic_z74.png) |
+
+---
+
+### 4. Patient Case 002 (`BraTS-GLI-00002-000`) — Generated Mask Overlay Results
+
+**A. Tumor-Positive Slices (Generated Mask Overlays across all 3 planes):**
+| 1. Coronal (`slice 139`) | 2. Sagittal (`slice 94`) | 3. Horizontal / Axial (`slice 78`) |
+| :---: | :---: | :---: |
+| ![Case 002 Coronal Pos](reports/figures/case_002_coronal_positive_slice_139.png) | ![Case 002 Sagittal Pos](reports/figures/case_002_sagittal_positive_slice_94.png) | ![Case 002 Axial Pos](reports/figures/case_002_axial_positive_slice_78.png) |
+
+**B. Tumor-Negative Control Slices (Zero-Mask Verification across all 3 planes) & Diagnostic Axial View:**
+| 1. Coronal Control (`slice 71`) | 2. Sagittal Control (`slice 156`) | 3. Horizontal / Axial Control (`slice 125`) |
+| :---: | :---: | :---: |
+| ![Case 002 Coronal Neg](reports/figures/case_002_coronal_negative_slice_71.png) | ![Case 002 Sagittal Neg](reports/figures/case_002_sagittal_negative_slice_156.png) | ![Case 002 Axial Neg](reports/figures/case_002_axial_negative_slice_125.png) |
+
+| Case 002 Diagnostic Horizontal / Axial Overlay (`z=78`) |
+| :---: |
+| ![Case 002 Diagnostic](reports/figures/case_002_axial_diagnostic_z78.png) |
+
+---
+
+### 5. 2D Multi-Center Classification Results — After Otsu Skull-Stripping Masking ($N = 1,914$ Scans)
+After applying Automated Otsu Skull-Stripping (`SkullStripper.strip_and_crop`) to remove skull borders, ResNet-50 + Domain Adaptation + Temperature Scaling achieved these verified benchmark matrices:
+
+| Consolidated Joint Benchmark ($N=1,914$, 94.67%) | Clinical ResNet-50 Base Matrix | Domain-Adapted Final Matrix |
+| :---: | :---: | :---: |
+| ![Consolidated Benchmark](results/consolidated_joint_benchmark_matrix.png) | ![Clinical ResNet50](results/clinical_resnet50_confusion_matrix.png) | ![Domain Adapted](results/domain_adapted_final_matrix.png) |
+
+| External Hospital Generalization | Balanced External Matrix | Final Clinical CLAHE Matrix | Threshold Optimized Matrix |
+| :---: | :---: | :---: | :---: |
+| ![External Hospital](results/external_hospital_generalization_matrix.png) | ![Balanced External](results/balanced_external_matrix.png) | ![Final CLAHE](results/final_clinical_clahe_matrix.png) | ![Threshold Optimized](results/threshold_optimized_matrix.png) |
 
 ---
 
