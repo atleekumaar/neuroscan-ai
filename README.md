@@ -1,4 +1,4 @@
-# 🧠 NEUROSCAN AI — Clinical Brain Tumor MRI Classification & 3D Volumetric Segmentation
+#  NEUROSCAN AI — Clinical Brain Tumor MRI Classification & 3D Volumetric Segmentation
 
 [![Live Workstation](https://img.shields.io/badge/Live_UI-Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://neuroscan-ai.vercel.app)
 [![Backend API](https://img.shields.io/badge/Backend_API-Render-46E3B7?style=for-the-badge&logo=render&logoColor=black)](https://neuroscan-ai-backend-nsvg.onrender.com/api/status)
@@ -10,14 +10,14 @@
 **NEUROSCAN AI** is a dual-engine clinical AI radiology workstation combining **2D Multi-Center MRI Classification** (Calibrated ResNet-50 + Automated Otsu Skull-Stripping + Localized Grad-CAM) and **3D Volumetric Tumor Segmentation** (MONAI 3D U-Net + Multi-Planar RGBA Mask Overlays + Marching Cubes 3D Isosurface Meshes).
 
 > **Interactive Quick Jump:**
-> [🖼️ Visual Gallery (Overlays & Audit QC)](#%EF%B8%8F-visual-gallery-mask-overlays-audit-qc--benchmarks) ·
-> [🚀 Live Deployments](#-live-deployments) ·
-> [🧭 What, Where & How (Full Breakdown)](#-what-where--how-complete-engineering-breakdown) ·
-> [🎨 How Overlays & Masks Are Generated](#-how-overlays--segmentation-masks-are-generated) ·
-> [🧑‍⚕️ Patient Coverage (Done vs Not Done)](#-patient-coverage-how-many-patients-were-tested-vs-not) ·
-> [📜 GitHub Repo History](#-github-repository-history) ·
-> [🗂️ Repository Structure](#-repository-structure) ·
-> [⚙️ Local Setup](#%EF%B8%8F-local-setup--api-endpoints)
+> [ Visual Gallery (Overlays & Audit QC)](#%EF%B8%8F-visual-gallery-mask-overlays-audit-qc--benchmarks) ·
+> [ Live Deployments](#-live-deployments) ·
+> [ What, Where & How (Full Breakdown)](#-what-where--how-complete-engineering-breakdown) ·
+> [ How Overlays & Masks Are Generated](#-how-overlays--segmentation-masks-are-generated) ·
+> [ Patient Coverage (Done vs Not Done)](#-patient-coverage-how-many-patients-were-tested-vs-not) ·
+> [ GitHub Repo History](#-github-repository-history) ·
+> [ Repository Structure](#-repository-structure) ·
+> [ Local Setup](#%EF%B8%8F-local-setup--api-endpoints)
 
 ---
 
@@ -142,7 +142,7 @@ After applying Automated Otsu Skull-Stripping (`SkullStripper.strip_and_crop`) t
 
 ---
 
-## 🚀 Live Deployments
+##  Live Deployments
 
 | Component | Platform | Live Endpoint | Notes |
 | :--- | :--- | :--- | :--- |
@@ -152,7 +152,7 @@ After applying Automated Otsu Skull-Stripping (`SkullStripper.strip_and_crop`) t
 
 ---
 
-## 🧭 What, Where & How: Complete Engineering Breakdown
+##  What, Where & How: Complete Engineering Breakdown
 
 This table explicitly documents **what** was built at every point, **where** it is implemented in the codebase, and **how** it works:
 
@@ -173,7 +173,7 @@ This table explicitly documents **what** was built at every point, **where** it 
 
 ---
 
-## 🎨 How Overlays & Segmentation Masks Are Generated
+##  How Overlays & Segmentation Masks Are Generated
 
 ```mermaid
 flowchart TB
@@ -202,7 +202,7 @@ flowchart TB
    - Captures the activation map from `backbone.layer4[-1]` via a forward hook and computes localized gradients with `torch.autograd.grad(score, feat)`.
    - Channel-pools gradients, applies ReLU, upsamples to $224\times 224$, and maps intensity values to an RGBA heatmap PNG returned as a Base64 data URL.
 
-### 🧊 Detailed Walkthrough: 3D Segmentation Mask, Multi-Planar Overlays & Marching Cubes Mesh
+### Detailed Walkthrough: 3D Segmentation Mask, Multi-Planar Overlays & Marching Cubes Mesh
 
 1. **Volumetric Preprocessing & Inference ([`backend/segmentation/pipeline.py`](backend/segmentation/pipeline.py)):**
    - Loads `.nii`/`.nii.gz` via `nibabel`, normalizes non-zero voxels, and runs `64×64×64` sliding-window inference (`overlap=0.5`) constrained by `brain_mask = (mri_vol.data[0] > 0)`.
@@ -249,14 +249,14 @@ flowchart TB
 
 ---
 
-## 📜 GitHub Repository History
+##  GitHub Repository History
 
 NeuroScan AI evolved over **25+ commits across 6 engineering phases** — from solving 4-layer CNN shortcut learning (66.69% accuracy) up to a calibrated ResNet-50 (94.67% accuracy), 3D BraTS segmentation, and 512MB cloud deployment.
 
 👉 **Read the full interactive chronicle (Why it was built + How the project works + Phase-by-phase breakdown + All Commits):**
 ### ➡️ [**`docs/history/REPO_HISTORY.md`**](docs/history/REPO_HISTORY.md)
 
-### ⚡ Summary of the 6 Engineering Phases
+###  Summary of the 6 Engineering Phases
 
 | Phase | Dates | Key Commits | Milestone |
 | :--- | :---: | :--- | :--- |
@@ -301,7 +301,7 @@ NeuroScan AI/
 
 ---
 
-## ⚙️ Local Setup & API Endpoints
+##  Local Setup & API Endpoints
 
 ```bash
 # 1. Install dependencies
@@ -321,4 +321,3 @@ python -m pytest tests/test_api_endpoints.py
 
 ---
 
-> **⚠️ Clinical Disclaimer:** NeuroScan AI is an investigational research prototype and educational demonstration. It is **not** a clinically certified medical device and must not be used for primary clinical diagnosis or treatment planning.
