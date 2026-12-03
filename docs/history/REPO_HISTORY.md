@@ -39,8 +39,7 @@ flowchart LR
     API -->|"/api/segmentation/predict (3D NIfTI)"| P3D["Lazy 3D U-Net\n+ Sliding Window\n+ MPR Overlays & 3D Mesh"]
 ```
 
-<details open>
-<summary><strong>1. Frontend-to-Backend Dynamic Routing (Vercel ↔ Render ↔ Localhost)</strong></summary>
+### 1. Frontend-to-Backend Dynamic Routing (Vercel ↔ Render ↔ Localhost)
 
 - **Where:** [`frontend/script.js`](../../frontend/script.js) (`API_BASE` resolver) & [`backend/main.py`](../../backend/main.py) (CORS + StaticFiles mount).
 - **How It Works:**
@@ -48,10 +47,7 @@ flowchart LR
   2. Clicking the top-right status badge allows overriding the backend URL dynamically in-browser.
   3. On startup, the UI calls `GET /api/status` and `GET /api/segmentation/status` to display active device (`cpu`/`cuda`), model name, temperature ($T=1.2972$), and segmentation readiness.
 
-</details>
-
-<details open>
-<summary><strong>2. 2D MRI Classification & Explainability Flow (<code>POST /predict</code>)</strong></summary>
+### 2. 2D MRI Classification & Explainability Flow (<code>POST /predict</code>)
 
 - **Where:** [`backend/main.py`](../../backend/main.py) $\to$ [`backend/model.py`](../../backend/model.py) $\to$ [`backend/predict.py`](../../backend/predict.py) $\to$ [`pipelines/clinical_pipeline.py`](../../pipelines/clinical_pipeline.py).
 - **How It Works:**
@@ -60,10 +56,7 @@ flowchart LR
   3. **Calibrated Inference:** Computes `softmax(logits / T)` over `["glioma", "meningioma", "notumor", "pituitary"]`.
   4. **Localized Grad-CAM (`generate_gradcam`):** Registers a forward hook on `backbone.layer4[-1]`, computes `torch.autograd.grad(score, feat)` (avoiding full-graph backward memory spikes), averages gradients per channel, applies ReLU, upsamples to $224\times 224$, and vectorizes RGBA heatmap colors via NumPy into a Base64 PNG overlay.
 
-</details>
-
-<details open>
-<summary><strong>3. 3D Volumetric Segmentation, Overlays & 3D Mesh Flow (<code>POST /api/segmentation/predict</code>)</strong></summary>
+### 3. 3D Volumetric Segmentation, Overlays & 3D Mesh Flow (<code>POST /api/segmentation/predict</code>)
 
 - **Where:** [`backend/segmentation/router.py`](../../backend/segmentation/router.py) $\to$ [`pipeline.py`](../../backend/segmentation/pipeline.py) $\to$ [`postprocessing.py`](../../backend/segmentation/postprocessing.py) $\to$ [`surface_mesh.py`](../../backend/segmentation/surface_mesh.py).
 - **How It Works:**
@@ -74,17 +67,12 @@ flowchart LR
      - `generate_volume_slice_pack` & `extract_slice_rgba` slice Axial (Z), Coronal (Y), and Sagittal (X) planes, find the focus slice with maximum tumor area, and encode `1.0%–99.5%` percentile MRI PNGs + RGBA mask overlays.
      - `generate_subregion_meshes` runs Marching Cubes (`level=0.5`) separately for **WT** (`{1,2,3}`), **TC** (`{1,3}`), and **ET** (`{3}`), returning Three.js-ready vertices, faces, and normals alongside physical volumes in $\text{cm}^3$ and $\text{mm}^3$.
 
-</details>
-
-<details>
-<summary><strong>4. Cloud Production & 512MB RAM Engineering (Render Free Tier)</strong></summary>
+### 4. Cloud Production & 512MB RAM Engineering (Render Free Tier)
 
 - **Where:** [`Dockerfile`](../../Dockerfile), [`render.yaml`](../../render.yaml), [`.dockerignore`](../../.dockerignore), [`backend/main.py`](../../backend/main.py).
 - **How It Works:**
   - `.dockerignore` excludes ~600 MB of legacy experimental weights (`models/NeuroScan_Seg3D_UNet_*`), keeping only production weights.
   - `Dockerfile` installs CPU-only PyTorch wheels first (`--index-url https://download.pytorch.org/whl/cpu`), sets `TORCH_NUM_THREADS=2`, `MALLOC_TRIM_THRESHOLD_=100000`, and runs Uvicorn with `--workers 1` so glibc releases heap memory immediately back to Linux.
-
-</details>
 
 ---
 
@@ -105,8 +93,7 @@ flowchart LR
 
 Click any phase below to expand the detailed engineering story, technical changes, and key outcomes.
 
-<details open>
-<summary><strong>Phase 1 — Foundation: 2D MRI Classifier & Grad-CAM Explainability (Sep 27, 2026)</strong></summary>
+### Phase 1 — Foundation: 2D MRI Classifier & Grad-CAM Explainability (Sep 27, 2026)
 
 - **Commits:** `f6df31b` $\to$ `f3121c0` $\to$ `0eb3983`
 - **What Happened:**
@@ -114,10 +101,7 @@ Click any phase below to expand the detailed engineering story, technical change
   - Upgraded the UI into the **NEUROSCAN AI Production Clinical Radiology Workstation** (`frontend/index.html`, `frontend/script.js`, `frontend/styles.css`) with real-time **Grad-CAM** saliency heatmaps overlaid on axial MRI slices.
   - Added a research disclosure modal ensuring the tool is clearly marked as an investigational prototype rather than a certified diagnostic device.
 
-</details>
-
-<details>
-<summary><strong>Phase 2 — PACS Workstation UX, Benchmark Presets & Vercel Launch (Sep 27–28, 2026)</strong></summary>
+### Phase 2 — PACS Workstation UX, Benchmark Presets & Vercel Launch (Sep 27–28, 2026)
 
 - **Commits:** `464a44c` $\to$ `926a1d6` $\to$ `f867e4c` $\to$ `5ad0ab5` $\to$ `b64eb77` $\to$ `2ce7132` $\to$ `668d791` $\to$ `ce04131` $\to$ `c0b06c7` $\to$ `b0a0c69`
 - **What Happened:**
@@ -125,10 +109,7 @@ Click any phase below to expand the detailed engineering story, technical change
   - Redesigned the dashboard with Dark/Light theme toggle, Diagnostic Sensitivity / Specificity / AUC-ROC cards, and zero-clipping high-resolution preview cards.
   - Added `vercel.json` for zero-config static frontend deployment on Vercel.
 
-</details>
-
-<details>
-<summary><strong>Phase 3 — 3D Volumetric BraTS Segmentation & Marching Cubes Meshes (Oct 14–20, 2026)</strong></summary>
+### Phase 3 — 3D Volumetric BraTS Segmentation & Marching Cubes Meshes (Oct 14–20, 2026)
 
 - **Commits:** `2567ba2` (on `feature/tumor-segmentation`)
 - **What Happened:**
@@ -136,10 +117,7 @@ Click any phase below to expand the detailed engineering story, technical change
   - Implemented `backend/segmentation/pipeline.py` (NIfTI ingestion, Z-score normalization, `64×64×64` sliding-window inference with 50% overlap, multi-planar RGBA overlay extraction) and `backend/segmentation/surface_mesh.py` (Three.js-compatible Marching Cubes 3D isosurface generation for WT, TC, and ET).
   - Created `backend/segmentation/data/pilot/` with **5 multi-modal (T1n, T1c, T2w, T2f + seg) BraTS 2023 studies** (`3` train, `1` validation `BraTS-GLI-00481-000`, `1` quarantined test `BraTS-GLI-01012-000`) and conducted controlled experiments (`Exp1_BalancedPatches_1to2` reducing Whole Tumor false positives by 14.6% and improving Dice by +10.0%).
 
-</details>
-
-<details>
-<summary><strong>Phase 4 — Repository Consolidation & Stage 4C Independent Audit (Nov 3, 2026)</strong></summary>
+### Phase 4 — Repository Consolidation & Stage 4C Independent Audit (Nov 3, 2026)
 
 - **Commits:** `6abe1bd`
 - **What Happened:**
@@ -147,10 +125,7 @@ Click any phase below to expand the detailed engineering story, technical change
   - Completed the **Stage 4C Audit** ([`reports/audit/audit_report.md`](../../reports/audit/audit_report.md)), verifying all 11 historical 3D U-Net checkpoints bit-for-bit via SHA-256 and enforcing strict quarantine on `BraTS-GLI-01012-000`.
   - Audited dataset readiness ([`reports/dataset_expansion_readiness.md`](../../reports/dataset_expansion_readiness.md)) for scaling to 15-study / 100-study multi-modal cohorts.
 
-</details>
-
-<details>
-<summary><strong>Phase 5 — Clinical ResNet-50 Pipeline & 1,914-Scan Multi-Center Benchmark (Nov 10, 2026)</strong></summary>
+### Phase 5 — Clinical ResNet-50 Pipeline & 1,914-Scan Multi-Center Benchmark (Nov 10, 2026)
 
 - **Commits:** `1d6aaa0` $\to$ `2906ef8` $\to$ `7c35eba` $\to$ `af818ba` (PR #1) $\to$ `9747542`
 - **What Happened:**
@@ -158,10 +133,7 @@ Click any phase below to expand the detailed engineering story, technical change
   - Integrated **Automated Otsu Skull-Stripping**, **ResNet-50 with Class-Weighted Focal Loss ($\gamma=2.0$)**, **Few-Shot Domain Adaptation** (`lr=1e-5` on `layer4` + classification head), and **Post-Hoc Temperature Scaling** ($T = 1.2972$).
   - Reverse-engineered the exact two-stage FC head (`backbone.fc.1`: `2048→256`, `backbone.fc.4`: `256→4`) to achieve 100% strict `load_state_dict` compatibility, wired Grad-CAM to `backbone.layer4[-1]`, and verified all 8 tests in `tests/test_api_endpoints.py`.
 
-</details>
-
-<details>
-<summary><strong>Phase 6 — Render Cloud Deployment, Caching & 512MB RAM Optimization (Nov 10, 2026)</strong></summary>
+### Phase 6 — Render Cloud Deployment, Caching & 512MB RAM Optimization (Nov 10, 2026)
 
 - **Commits:** `323288c` $\to$ `1ef20a6` $\to$ `fcfd821` $\to$ `cc9af01` $\to$ `11cbcbc`
 - **What Happened:**
@@ -169,8 +141,6 @@ Click any phase below to expand the detailed engineering story, technical change
   - Configured `Dockerfile`, `render.yaml`, and `.dockerignore` for 1-click Render deployment (`https://neuroscan-ai-backend-nsvg.onrender.com`).
   - **Solved Render 512MB OOM Crash:** Converted 3D U-Net loading to **lazy on-demand loading** (`get_seg_model()`), installed CPU-only PyTorch wheels, set `TORCH_NUM_THREADS=2` and `MALLOC_TRIM_THRESHOLD_=100000`, excluded ~600 MB of legacy experimental weights from Docker builds, and rewrote Grad-CAM (`backend/predict.py`) with localized `torch.autograd.grad` and vectorized NumPy color mapping.
   - Updated `frontend/script.js` to route Vercel production traffic to `https://neuroscan-ai-backend-nsvg.onrender.com`.
-
-</details>
 
 ---
 
@@ -187,8 +157,7 @@ Click any phase below to expand the detailed engineering story, technical change
 
 ## 🧾 Complete GitHub Commit History (All 25 Commits)
 
-<details>
-<summary><strong>Click to expand the full chronological commit log (25 commits from Sep 27, 2026 to Nov 10, 2026)</strong></summary>
+### Click to expand the full chronological commit log (25 commits from Sep 27, 2026 to Nov 10, 2026)
 
 | # | Hash | Date | Author | Commit Message |
 | :---: | :---: | :---: | :--- | :--- |
@@ -217,8 +186,6 @@ Click any phase below to expand the detailed engineering story, technical change
 | 3 | `0eb3983` | 2026-09-27 | Atul Shukla | `fix(modal): ensure research disclosure modal dismisses cleanly on acknowledge and backdrop click` |
 | 2 | `f3121c0` | 2026-09-27 | Atul Shukla | `feat(ui): implement NEUROSCAN AI production clinical radiology workstation and Grad-CAM explainability` |
 | 1 | `f6df31b` | 2026-09-27 | Atul Shukla | `feat: complete brain tumor MRI classifier web application and API` |
-
-</details>
 
 ---
 

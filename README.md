@@ -27,75 +27,102 @@
 > Every 3-plane comparison below is aligned side-by-side in strict anatomical order: **1. Coronal (Y) | 2. Sagittal (X) | 3. Horizontal / Axial (Z)**.
 
 ### 1. Stage 4C Audit Results — After 3D Mask Generation (`BraTS-GLI-00481-000`)
-After running full-volume 3D U-Net sliding-window inference (`64×64×64`, 50% overlap), these multi-planar segmentation mask overlays were produced against expert ground truth:
+After running full-volume 3D U-Net sliding-window inference (`64×64×64`, 50% overlap), these multi-planar segmentation mask overlays were produced against expert ground truth (**1. Coronal | 2. Sagittal | 3. Horizontal / Axial**):
 
-| 1. Coronal Plane (Y) | 2. Sagittal Plane (X) | 3. Horizontal / Axial Plane (Z) |
-| :---: | :---: | :---: |
-| ![Coronal QC](reports/audit/visual_qc_coronal.png) | ![Sagittal QC](reports/audit/visual_qc_sagittal.png) | ![Horizontal Axial QC](reports/audit/visual_qc_axial.png) |
+<p align="center">
+  <img src="reports/audit/visual_qc_coronal.png" alt="1. Coronal Plane (Y)" width="32%" />
+  <img src="reports/audit/visual_qc_sagittal.png" alt="2. Sagittal Plane (X)" width="32%" />
+  <img src="reports/audit/visual_qc_axial.png" alt="3. Horizontal / Axial Plane (Z)" width="32%" />
+</p>
+<p align="center"><em>Left: 1. Coronal (Y) &nbsp;|&nbsp; Center: 2. Sagittal (X) &nbsp;|&nbsp; Right: 3. Horizontal / Axial (Z)</em></p>
 
 **Full Multi-Planar Audit Montage (Stage 4C Summary View):**
-![Stage 4C Visual QC Montage](reports/audit/visual_qc_montage.png)
+<p align="center">
+  <img src="reports/audit/visual_qc_montage.png" alt="Stage 4C Visual QC Montage" width="100%" />
+</p>
 
 ---
 
 ### 2. Intracranial Brain-Mask Constraint — Resulting False-Positive Suppression
-After generating and applying the 3D intracranial brain mask (`construct_intracranial_mask` + `apply_intracranial_mask`), extra-cranial false-positive voxels outside the skull boundary were eliminated:
+After generating and applying the 3D intracranial brain mask (`construct_intracranial_mask` + `apply_intracranial_mask`), extra-cranial false-positive voxels outside the skull boundary were eliminated (**1. Coronal | 2. Multi-View Comparison | 3. Horizontal / Axial**):
 
-| 1. Coronal Mask Result (`y=148`) | 2. Multi-View Before vs. After Mask | 3. Horizontal / Axial Mask Result (`z=91`) |
-| :---: | :---: | :---: |
-| ![Exp 2 Coronal](reports/figures/exp2_brain_mask_coronal_y148.png) | ![Brain Mask Multiview Comparison](reports/figures/exp2_brain_mask_multiview_comparison.png) | ![Exp 2 Axial](reports/figures/exp2_brain_mask_axial_z91.png) |
+<p align="center">
+  <img src="reports/figures/exp2_brain_mask_coronal_y148.png" alt="1. Coronal Mask Result (y=148)" width="32%" />
+  <img src="reports/figures/exp2_brain_mask_multiview_comparison.png" alt="2. Multi-View Before vs. After Mask" width="32%" />
+  <img src="reports/figures/exp2_brain_mask_axial_z91.png" alt="3. Horizontal / Axial Mask Result (z=91)" width="32%" />
+</p>
+<p align="center"><em>Left: 1. Coronal (y=148) &nbsp;|&nbsp; Center: 2. Multi-View Before vs. After Mask &nbsp;|&nbsp; Right: 3. Horizontal / Axial (z=91)</em></p>
 
 **Milestone Visual QC Montage (Post-Masking Evaluation):**
-![Milestone Visual QC Montage](reports/figures/milestone_visual_qc_montage.png)
+<p align="center">
+  <img src="reports/figures/milestone_visual_qc_montage.png" alt="Milestone Visual QC Montage" width="100%" />
+</p>
 
 ---
 
 ### 3. Patient Case 001 (`BraTS-GLI-00000-000`) — Generated Mask Overlay Results
 
-**A. Tumor-Positive Slices (Generated Mask Overlays across all 3 planes):**
-| 1. Coronal (`slice 151`) | 2. Sagittal (`slice 104`) | 3. Horizontal / Axial (`slice 74`) |
-| :---: | :---: | :---: |
-| ![Case 001 Coronal Pos](reports/figures/case_001_coronal_positive_slice_151.png) | ![Case 001 Sagittal Pos](reports/figures/case_001_sagittal_positive_slice_104.png) | ![Case 001 Axial Pos](reports/figures/case_001_axial_positive_slice_74.png) |
+**A. Tumor-Positive Slices (1. Coronal `slice 151` | 2. Sagittal `slice 104` | 3. Horizontal / Axial `slice 74`):**
+<p align="center">
+  <img src="reports/figures/case_001_coronal_positive_slice_151.png" alt="1. Case 001 Coronal Positive" width="32%" />
+  <img src="reports/figures/case_001_sagittal_positive_slice_104.png" alt="2. Case 001 Sagittal Positive" width="32%" />
+  <img src="reports/figures/case_001_axial_positive_slice_74.png" alt="3. Case 001 Horizontal Axial Positive" width="32%" />
+</p>
 
-**B. Tumor-Negative Control Slices (Zero-Mask Verification across all 3 planes) & Diagnostic Axial View:**
-| 1. Coronal Control (`slice 84`) | 2. Sagittal Control (`slice 141`) | 3. Horizontal / Axial Control (`slice 104`) |
-| :---: | :---: | :---: |
-| ![Case 001 Coronal Neg](reports/figures/case_001_coronal_negative_slice_84.png) | ![Case 001 Sagittal Neg](reports/figures/case_001_sagittal_negative_slice_141.png) | ![Case 001 Axial Neg](reports/figures/case_001_axial_negative_slice_104.png) |
+**B. Tumor-Negative Control Slices (1. Coronal `slice 84` | 2. Sagittal `slice 141` | 3. Horizontal / Axial `slice 104`):**
+<p align="center">
+  <img src="reports/figures/case_001_coronal_negative_slice_84.png" alt="1. Case 001 Coronal Negative" width="32%" />
+  <img src="reports/figures/case_001_sagittal_negative_slice_141.png" alt="2. Case 001 Sagittal Negative" width="32%" />
+  <img src="reports/figures/case_001_axial_negative_slice_104.png" alt="3. Case 001 Horizontal Axial Negative" width="32%" />
+</p>
 
-| Case 001 Diagnostic Horizontal / Axial Overlay (`z=74`) |
-| :---: |
-| ![Case 001 Diagnostic](reports/figures/case_001_axial_diagnostic_z74.png) |
+**C. Case 001 Diagnostic Horizontal / Axial Overlay (`z=74`):**
+<p align="center">
+  <img src="reports/figures/case_001_axial_diagnostic_z74.png" alt="Case 001 Diagnostic" width="70%" />
+</p>
 
 ---
 
 ### 4. Patient Case 002 (`BraTS-GLI-00002-000`) — Generated Mask Overlay Results
 
-**A. Tumor-Positive Slices (Generated Mask Overlays across all 3 planes):**
-| 1. Coronal (`slice 139`) | 2. Sagittal (`slice 94`) | 3. Horizontal / Axial (`slice 78`) |
-| :---: | :---: | :---: |
-| ![Case 002 Coronal Pos](reports/figures/case_002_coronal_positive_slice_139.png) | ![Case 002 Sagittal Pos](reports/figures/case_002_sagittal_positive_slice_94.png) | ![Case 002 Axial Pos](reports/figures/case_002_axial_positive_slice_78.png) |
+**A. Tumor-Positive Slices (1. Coronal `slice 139` | 2. Sagittal `slice 94` | 3. Horizontal / Axial `slice 78`):**
+<p align="center">
+  <img src="reports/figures/case_002_coronal_positive_slice_139.png" alt="1. Case 002 Coronal Positive" width="32%" />
+  <img src="reports/figures/case_002_sagittal_positive_slice_94.png" alt="2. Case 002 Sagittal Positive" width="32%" />
+  <img src="reports/figures/case_002_axial_positive_slice_78.png" alt="3. Case 002 Horizontal Axial Positive" width="32%" />
+</p>
 
-**B. Tumor-Negative Control Slices (Zero-Mask Verification across all 3 planes) & Diagnostic Axial View:**
-| 1. Coronal Control (`slice 71`) | 2. Sagittal Control (`slice 156`) | 3. Horizontal / Axial Control (`slice 125`) |
-| :---: | :---: | :---: |
-| ![Case 002 Coronal Neg](reports/figures/case_002_coronal_negative_slice_71.png) | ![Case 002 Sagittal Neg](reports/figures/case_002_sagittal_negative_slice_156.png) | ![Case 002 Axial Neg](reports/figures/case_002_axial_negative_slice_125.png) |
+**B. Tumor-Negative Control Slices (1. Coronal `slice 71` | 2. Sagittal `slice 156` | 3. Horizontal / Axial `slice 125`):**
+<p align="center">
+  <img src="reports/figures/case_002_coronal_negative_slice_71.png" alt="1. Case 002 Coronal Negative" width="32%" />
+  <img src="reports/figures/case_002_sagittal_negative_slice_156.png" alt="2. Case 002 Sagittal Negative" width="32%" />
+  <img src="reports/figures/case_002_axial_negative_slice_125.png" alt="3. Case 002 Horizontal Axial Negative" width="32%" />
+</p>
 
-| Case 002 Diagnostic Horizontal / Axial Overlay (`z=78`) |
-| :---: |
-| ![Case 002 Diagnostic](reports/figures/case_002_axial_diagnostic_z78.png) |
+**C. Case 002 Diagnostic Horizontal / Axial Overlay (`z=78`):**
+<p align="center">
+  <img src="reports/figures/case_002_axial_diagnostic_z78.png" alt="Case 002 Diagnostic" width="70%" />
+</p>
 
 ---
 
 ### 5. 2D Multi-Center Classification Results — After Otsu Skull-Stripping Masking ($N = 1,914$ Scans)
 After applying Automated Otsu Skull-Stripping (`SkullStripper.strip_and_crop`) to remove skull borders, ResNet-50 + Domain Adaptation + Temperature Scaling achieved these verified benchmark matrices:
 
-| Consolidated Joint Benchmark ($N=1,914$, 94.67%) | Clinical ResNet-50 Base Matrix | Domain-Adapted Final Matrix |
-| :---: | :---: | :---: |
-| ![Consolidated Benchmark](results/consolidated_joint_benchmark_matrix.png) | ![Clinical ResNet50](results/clinical_resnet50_confusion_matrix.png) | ![Domain Adapted](results/domain_adapted_final_matrix.png) |
+<p align="center">
+  <img src="results/consolidated_joint_benchmark_matrix.png" alt="Consolidated Joint Benchmark (94.67%)" width="32%" />
+  <img src="results/clinical_resnet50_confusion_matrix.png" alt="Clinical ResNet-50 Base Matrix" width="32%" />
+  <img src="results/domain_adapted_final_matrix.png" alt="Domain-Adapted Final Matrix" width="32%" />
+</p>
+<p align="center"><em>Consolidated Joint Benchmark (94.67%) &nbsp;|&nbsp; Clinical ResNet-50 Base &nbsp;|&nbsp; Domain-Adapted Final</em></p>
 
-| External Hospital Generalization | Balanced External Matrix | Final Clinical CLAHE Matrix | Threshold Optimized Matrix |
-| :---: | :---: | :---: | :---: |
-| ![External Hospital](results/external_hospital_generalization_matrix.png) | ![Balanced External](results/balanced_external_matrix.png) | ![Final CLAHE](results/final_clinical_clahe_matrix.png) | ![Threshold Optimized](results/threshold_optimized_matrix.png) |
+<p align="center">
+  <img src="results/external_hospital_generalization_matrix.png" alt="External Hospital Generalization" width="24%" />
+  <img src="results/balanced_external_matrix.png" alt="Balanced External Matrix" width="24%" />
+  <img src="results/final_clinical_clahe_matrix.png" alt="Final Clinical CLAHE Matrix" width="24%" />
+  <img src="results/threshold_optimized_matrix.png" alt="Threshold Optimized Matrix" width="24%" />
+</p>
+<p align="center"><em>External Hospital &nbsp;|&nbsp; Balanced External &nbsp;|&nbsp; Final Clinical CLAHE &nbsp;|&nbsp; Threshold Optimized</em></p>
 
 ---
 
@@ -148,8 +175,7 @@ flowchart TB
     end
 ```
 
-<details>
-<summary><strong>🔬 Detailed Walkthrough: 2D Otsu Skull-Stripping & Grad-CAM Saliency Overlay</strong></summary>
+### 🔬 Detailed Walkthrough: 2D Otsu Skull-Stripping & Grad-CAM Saliency Overlay
 
 1. **Preprocessing (`SkullStripper.strip_and_crop` in [`pipelines/clinical_pipeline.py`](pipelines/clinical_pipeline.py)):**
    - Converts the uploaded MRI to grayscale, applies $5\times 5$ Gaussian smoothing, and computes an adaptive Otsu binary mask.
@@ -160,10 +186,7 @@ flowchart TB
    - Captures the activation map from `backbone.layer4[-1]` via a forward hook and computes localized gradients with `torch.autograd.grad(score, feat)`.
    - Channel-pools gradients, applies ReLU, upsamples to $224\times 224$, and maps intensity values to an RGBA heatmap PNG returned as a Base64 data URL.
 
-</details>
-
-<details>
-<summary><strong>🧊 Detailed Walkthrough: 3D Segmentation Mask, Multi-Planar Overlays & Marching Cubes Mesh</strong></summary>
+### 🧊 Detailed Walkthrough: 3D Segmentation Mask, Multi-Planar Overlays & Marching Cubes Mesh
 
 1. **Volumetric Preprocessing & Inference ([`backend/segmentation/pipeline.py`](backend/segmentation/pipeline.py)):**
    - Loads `.nii`/`.nii.gz` via `nibabel`, normalizes non-zero voxels, and runs `64×64×64` sliding-window inference (`overlap=0.5`) constrained by `brain_mask = (mri_vol.data[0] > 0)`.
@@ -176,8 +199,6 @@ flowchart TB
    - `generate_volume_slice_pack` selects the slice with the largest tumor cross-section in Axial (Z), Coronal (Y), and Sagittal (X) planes.
    - `generate_subregion_meshes` runs `marching_cubes` (`level=0.5`) for **Whole Tumor** (`{1,2,3}`), **Tumor Core** (`{1,3}`), and **Enhancing Tumor** (`{3}`), returning centered Three.js vertices, faces, normals, and physical volumes in $\text{cm}^3$ and $\text{mm}^3$.
 
-</details>
-
 ---
 
 ## 🧑‍⚕️ Patient Coverage: How Many Patients Were Tested vs. Not
@@ -189,8 +210,7 @@ flowchart TB
 | **3D Multi-Modal Pilot Cohort** (`backend/segmentation/data/pilot/`) | **5 patients** (4-modality mpMRI) | **4 / 5 patients** (`3` Train: `00324`, `00442`, `00456`; `1` Val: `00481`) | **1 / 5 patient quarantined** (`BraTS-GLI-01012-000` Locked Test — 0 bytes read) | `01012-000` intentionally untouched for zero-leakage test integrity |
 | **3D Expanded BraTS Cohort** (Planned Roadmap) | **15** (pilot+) / **100** (target) of 1,251 | **0** executed yet | **10** (15-study) / **95** (100-study) **Pending** | Audited in [`reports/dataset_expansion_readiness.md`](reports/dataset_expansion_readiness.md); awaiting GPU compute |
 
-<details>
-<summary><strong>📋 View All 11 Individual 3D BraTS Patient IDs (Demo + Pilot Breakdown)</strong></summary>
+### 📋 All 11 Individual 3D BraTS Patient IDs (Demo + Pilot Breakdown)
 
 **A. 6 Web Demo Benchmark Patients (`backend/segmentation/data/`, T1-CE + Mask):**
 | Case Key | Patient ID | Split | Whole Tumor Volume |
@@ -211,8 +231,6 @@ flowchart TB
 | `BraTS-GLI-00481-000` | Validation | **Executed** | $173.84\text{ cm}^3$ |
 | `BraTS-GLI-01012-000` | **Locked Test** | **Not Executed (Quarantined)** | $165.12\text{ cm}^3$ |
 
-</details>
-
 ---
 
 ## 📜 GitHub Repository History
@@ -222,8 +240,7 @@ NeuroScan AI evolved over **25+ commits across 6 engineering phases** — from s
 👉 **Read the full interactive chronicle (Why it was built + How the project works + Phase-by-phase breakdown + All Commits):**
 ### ➡️ [**`docs/history/REPO_HISTORY.md`**](docs/history/REPO_HISTORY.md)
 
-<details>
-<summary><strong>⚡ Quick Summary of the 6 Phases (Click to Expand)</strong></summary>
+### ⚡ Summary of the 6 Engineering Phases
 
 | Phase | Dates | Key Commits | Milestone |
 | :--- | :---: | :--- | :--- |
@@ -234,14 +251,9 @@ NeuroScan AI evolved over **25+ commits across 6 engineering phases** — from s
 | **5. Clinical ResNet-50** | Nov 10, 2026 | `1d6aaa0` – `9747542` | PR #1: Otsu skull-stripping, Focal Loss, Domain Adaptation, $N=1,914$ benchmark |
 | **6. Render Cloud & OOM Fix** | Nov 10, 2026 | `323288c` – `11cbcbc` | Lazy 3D U-Net loading, CPU wheels, `.dockerignore`, localized Grad-CAM |
 
-</details>
-
 ---
 
 ## 🗂️ Repository Structure
-
-<details>
-<summary><strong>Click to explore the cleaned directory layout</strong></summary>
 
 ```text
 NeuroScan AI/
@@ -271,14 +283,9 @@ NeuroScan AI/
 └── vercel.json                 # Vercel static frontend routing
 ```
 
-</details>
-
 ---
 
 ## ⚙️ Local Setup & API Endpoints
-
-<details>
-<summary><strong>🛠️ Run Locally or Test API Endpoints</strong></summary>
 
 ```bash
 # 1. Install dependencies
@@ -295,8 +302,6 @@ python -m pytest tests/test_api_endpoints.py
 - `POST /predict` — 2D MRI classification + Base64 Grad-CAM saliency overlay
 - `GET /api/segmentation/status` — 3D U-Net availability and BraTS label schema
 - `POST /api/segmentation/predict` — 3D volumetric inference (`sample_key` or `.nii/.nii.gz`), MPR overlays & 3D meshes
-
-</details>
 
 ---
 
