@@ -117,26 +117,28 @@ After generating and applying the 3D intracranial brain mask (`construct_intracr
 ### 5. 2D Multi-Center Classification Results — After Otsu Skull-Stripping Masking ($N = 1,914$ Scans)
 After applying Automated Otsu Skull-Stripping (`SkullStripper.strip_and_crop`) to remove skull borders, ResNet-50 + Domain Adaptation + Temperature Scaling achieved these verified benchmark matrices:
 
-**1. Consolidated Joint Benchmark ($N=1,914$, 94.67%):**
-![Consolidated Joint Benchmark (94.67%)](results/consolidated_joint_benchmark_matrix.png)
+<p align="center">
+  <img src="results/consolidated_joint_benchmark_matrix.png" alt="1. Consolidated Joint Benchmark (94.67%)" width="48%" />
+  <img src="results/clinical_resnet50_confusion_matrix.png" alt="2. Clinical ResNet-50 Base Matrix" width="48%" />
+</p>
+<p align="center"><em>1. Consolidated Joint Benchmark (N=1,914, 94.67%) &nbsp;|&nbsp; 2. Clinical ResNet-50 Base Matrix</em></p>
 
-**2. Clinical ResNet-50 Base Matrix:**
-![Clinical ResNet-50 Base Matrix](results/clinical_resnet50_confusion_matrix.png)
+<p align="center">
+  <img src="results/domain_adapted_final_matrix.png" alt="3. Domain-Adapted Final Matrix" width="48%" />
+  <img src="results/external_hospital_generalization_matrix.png" alt="4. External Hospital Generalization Matrix" width="48%" />
+</p>
+<p align="center"><em>3. Domain-Adapted Final Matrix &nbsp;|&nbsp; 4. External Hospital Generalization</em></p>
 
-**3. Domain-Adapted Final Matrix:**
-![Domain-Adapted Final Matrix](results/domain_adapted_final_matrix.png)
+<p align="center">
+  <img src="results/balanced_external_matrix.png" alt="5. Balanced External Matrix" width="48%" />
+  <img src="results/final_clinical_clahe_matrix.png" alt="6. Final Clinical CLAHE Matrix" width="48%" />
+</p>
+<p align="center"><em>5. Balanced External Matrix &nbsp;|&nbsp; 6. Final Clinical CLAHE Matrix</em></p>
 
-**4. External Hospital Generalization Matrix:**
-![External Hospital Generalization](results/external_hospital_generalization_matrix.png)
-
-**5. Balanced External Matrix:**
-![Balanced External Matrix](results/balanced_external_matrix.png)
-
-**6. Final Clinical CLAHE Matrix:**
-![Final Clinical CLAHE Matrix](results/final_clinical_clahe_matrix.png)
-
-**7. Threshold Optimized Matrix:**
-![Threshold Optimized Matrix](results/threshold_optimized_matrix.png)
+<p align="center">
+  <img src="results/threshold_optimized_matrix.png" alt="7. Threshold Optimized Matrix" width="48%" />
+</p>
+<p align="center"><em>7. Threshold Optimized Matrix</em></p>
 
 ---
 
