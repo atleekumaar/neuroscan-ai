@@ -7,30 +7,21 @@
 [![PyTorch](https://img.shields.io/badge/PyTorch-2.0+-EE4C2C?style=for-the-badge&logo=pytorch&logoColor=white)](https://pytorch.org/)
 [![MONAI](https://img.shields.io/badge/MONAI-1.3+-1B5E20?style=for-the-badge)](https://monai.io/)
 
-**NEUROSCAN AI** is a dual-engine clinical AI radiology workstation combining **2D Multi-Center MRI Classification** (Calibrated ResNet-50 + Automated Otsu Skull-Stripping + Grad-CAM) and **3D Volumetric Tumor Segmentation** (MONAI 3D U-Net + Multi-Planar Overlays + Marching Cubes 3D Isosurface Meshes).
+**NEUROSCAN AI** is a dual-engine clinical AI radiology workstation combining **2D Multi-Center MRI Classification** (Calibrated ResNet-50 + Automated Otsu Skull-Stripping + Localized Grad-CAM) and **3D Volumetric Tumor Segmentation** (MONAI 3D U-Net + Multi-Planar RGBA Mask Overlays + Marching Cubes 3D Isosurface Meshes).
 
 > **Interactive Quick Jump:**
-> [🚀 Live Links](#-live-deployments) ·
-> [🖼️ Visual Gallery & Audit QC](#%EF%B8%8F-visual-gallery-audit-qc-overlays--benchmarks) ·
+> [🖼️ Visual Gallery (Overlays & Audit QC)](#%EF%B8%8F-visual-gallery-mask-overlays-audit-qc--benchmarks) ·
+> [🚀 Live Deployments](#-live-deployments) ·
+> [🧭 What, Where & How (Full Breakdown)](#-what-where--how-complete-engineering-breakdown) ·
 > [🎨 How Overlays & Masks Are Generated](#-how-overlays--segmentation-masks-are-generated) ·
 > [🧑‍⚕️ Patient Coverage (Done vs Not Done)](#-patient-coverage-how-many-patients-were-tested-vs-not) ·
 > [📜 GitHub Repo History](#-github-repository-history) ·
-> [🗂️ Project Structure](#-repository-structure) ·
+> [🗂️ Repository Structure](#-repository-structure) ·
 > [⚙️ Local Setup](#%EF%B8%8F-local-setup--api-endpoints)
 
 ---
 
-## 🚀 Live Deployments
-
-| Component | Platform | Live Endpoint | Notes |
-| :--- | :--- | :--- | :--- |
-| **Clinical Radiology UI** | Vercel / Render | [neuroscan-ai.vercel.app](https://neuroscan-ai.vercel.app) | Interactive PACS viewer, presets, 3D WebGL mesh |
-| **Inference & API Server** | Render (Docker) | [neuroscan-ai-backend-nsvg.onrender.com](https://neuroscan-ai-backend-nsvg.onrender.com/api/status) | FastAPI + CPU PyTorch (512MB RAM optimized) |
-| **Complete Repo Chronicle** | GitHub Docs | [docs/history/REPO_HISTORY.md](docs/history/REPO_HISTORY.md) | Why it was built, all 6 phases, all 25 commits |
-
----
-
-## 🖼️ Visual Gallery: Audit QC, Overlays & Benchmarks
+## 🖼️ Visual Gallery: Mask Overlays, Audit QC & Benchmarks
 
 ### 1. Stage 4C Independent Audit — Multi-Planar Visual QC (`reports/audit/`)
 Full-volume 3D U-Net inspection on independent validation subject `BraTS-GLI-00481-000` across Axial, Coronal, and Sagittal planes:
@@ -41,10 +32,45 @@ Full-volume 3D U-Net inspection on independent validation subject `BraTS-GLI-004
 | :---: | :---: | :---: |
 | ![Axial QC](reports/audit/visual_qc_axial.png) | ![Coronal QC](reports/audit/visual_qc_coronal.png) | ![Sagittal QC](reports/audit/visual_qc_sagittal.png) |
 
-<details>
-<summary><strong>📊 2. 2D Clinical ResNet-50 Multi-Center Confusion Matrices (N = 1,914 Scans)</strong></summary>
+### 2. Generated BraTS Mask Overlays & Brain-Mask Comparisons (`reports/figures/`)
+Real segmentation mask overlays generated on BraTS 2023 patients and intracranial brain-masking comparisons:
 
-| Consolidated Multi-Center Matrix (94.67%) | Clinical ResNet-50 Base Matrix |
+| Case 001 (`BraTS-GLI-00000-000` Axial z=74) | Case 002 (`BraTS-GLI-00002-000` Axial z=78) |
+| :---: | :---: |
+| ![Case 001 Diagnostic](reports/figures/case_001_axial_diagnostic_z74.png) | ![Case 002 Diagnostic](reports/figures/case_002_axial_diagnostic_z78.png) |
+
+![Brain Mask Multiview Comparison](reports/figures/exp2_brain_mask_multiview_comparison.png)
+
+<details>
+<summary><strong>🔍 Expand All Generated Slice Overlays & Diagnostic Figures (15 Additional Images)</strong></summary>
+
+**A. Case 001 (`BraTS-GLI-00000-000`) Multi-Planar Positive & Negative Slices:**
+| Plane | Positive Tumor Slice | Negative Control Slice |
+| :--- | :---: | :---: |
+| **Axial** | ![Case 001 Axial Pos](reports/figures/case_001_axial_positive_slice_74.png) | ![Case 001 Axial Neg](reports/figures/case_001_axial_negative_slice_104.png) |
+| **Coronal** | ![Case 001 Coronal Pos](reports/figures/case_001_coronal_positive_slice_151.png) | ![Case 001 Coronal Neg](reports/figures/case_001_coronal_negative_slice_84.png) |
+| **Sagittal** | ![Case 001 Sagittal Pos](reports/figures/case_001_sagittal_positive_slice_104.png) | ![Case 001 Sagittal Neg](reports/figures/case_001_sagittal_negative_slice_141.png) |
+
+**B. Case 002 (`BraTS-GLI-00002-000`) Multi-Planar Positive & Negative Slices:**
+| Plane | Positive Tumor Slice | Negative Control Slice |
+| :--- | :---: | :---: |
+| **Axial** | ![Case 002 Axial Pos](reports/figures/case_002_axial_positive_slice_78.png) | ![Case 002 Axial Neg](reports/figures/case_002_axial_negative_slice_125.png) |
+| **Coronal** | ![Case 002 Coronal Pos](reports/figures/case_002_coronal_positive_slice_139.png) | ![Case 002 Coronal Neg](reports/figures/case_002_coronal_negative_slice_71.png) |
+| **Sagittal** | ![Case 002 Sagittal Pos](reports/figures/case_002_sagittal_positive_slice_94.png) | ![Case 002 Sagittal Neg](reports/figures/case_002_sagittal_negative_slice_156.png) |
+
+**C. Brain-Mask Slice Overlays & Milestone Montage:**
+| Exp 2 Axial (`z=91`) | Exp 2 Coronal (`y=148`) |
+| :---: | :---: |
+| ![Exp 2 Axial](reports/figures/exp2_brain_mask_axial_z91.png) | ![Exp 2 Coronal](reports/figures/exp2_brain_mask_coronal_y148.png) |
+
+![Milestone Visual QC Montage](reports/figures/milestone_visual_qc_montage.png)
+
+</details>
+
+<details>
+<summary><strong>📊 3. Expand All 2D Multi-Center Confusion Matrices (7 Plots in <code>results/</code>)</strong></summary>
+
+| Consolidated Joint Benchmark ($N=1,914$, 94.67%) | Clinical ResNet-50 Confusion Matrix |
 | :---: | :---: |
 | ![Consolidated Benchmark](results/consolidated_joint_benchmark_matrix.png) | ![Clinical ResNet50](results/clinical_resnet50_confusion_matrix.png) |
 
@@ -52,28 +78,46 @@ Full-volume 3D U-Net inspection on independent validation subject `BraTS-GLI-004
 | :---: | :---: |
 | ![Domain Adapted](results/domain_adapted_final_matrix.png) | ![External Hospital](results/external_hospital_generalization_matrix.png) |
 
-</details>
-
-<details>
-<summary><strong>🧠 3. 3D Brain-Mask Constraint & BraTS Diagnostic Slice Overlays (reports/figures/)</strong></summary>
-
-**Intracranial Brain-Mask Post-Processing Comparison (`exp2_brain_mask_multiview_comparison.png`):**
-![Brain Mask Multiview](reports/figures/exp2_brain_mask_multiview_comparison.png)
-
-| Case 001 (`BraTS-GLI-00000-000` Axial z=74) | Case 002 (`BraTS-GLI-00002-000` Axial z=78) |
-| :---: | :---: |
-| ![Case 001 Diagnostic](reports/figures/case_001_axial_diagnostic_z74.png) | ![Case 002 Diagnostic](reports/figures/case_002_axial_diagnostic_z78.png) |
-
-**Milestone Visual QC Montage:**
-![Milestone Visual QC Montage](reports/figures/milestone_visual_qc_montage.png)
+| Balanced External Matrix | Final Clinical CLAHE Matrix | Threshold Optimized Matrix |
+| :---: | :---: | :---: |
+| ![Balanced External](results/balanced_external_matrix.png) | ![Final CLAHE](results/final_clinical_clahe_matrix.png) | ![Threshold Optimized](results/threshold_optimized_matrix.png) |
 
 </details>
 
 ---
 
-## 🎨 How Overlays & Segmentation Masks Are Generated
+## 🚀 Live Deployments
 
-NeuroScan AI generates **two distinct types of visual overlays and masks** for patient scans: **2D Grad-CAM Saliency Overlays** and **3D Volumetric BraTS Segmentation Masks + 3D Isosurfaces**.
+| Component | Platform | Live Endpoint | Notes |
+| :--- | :--- | :--- | :--- |
+| **Clinical Radiology UI** | Vercel | [neuroscan-ai.vercel.app](https://neuroscan-ai.vercel.app) | Interactive PACS viewer, presets, 3D WebGL mesh |
+| **Inference & API Server** | Render (Docker) | [neuroscan-ai-backend-nsvg.onrender.com](https://neuroscan-ai-backend-nsvg.onrender.com/api/status) | FastAPI + CPU PyTorch (512MB RAM optimized) |
+| **Complete Repo Chronicle** | GitHub Docs | [docs/history/REPO_HISTORY.md](docs/history/REPO_HISTORY.md) | Why it was built, how it works, all 6 phases, all 25 commits |
+
+---
+
+## 🧭 What, Where & How: Complete Engineering Breakdown
+
+This table explicitly documents **what** was built at every point, **where** it is implemented in the codebase, and **how** it works:
+
+| # | Feature / Point | What Was Done | Where (Exact File & Symbol) | How It Works |
+| :-: | :--- | :--- | :--- | :--- |
+| 1 | **Automated Skull-Stripping** | Removed skull bone & border artifacts causing shortcut learning (66.69% $\to$ 94.67%) | [`pipelines/clinical_pipeline.py`](pipelines/clinical_pipeline.py) (`SkullStripper.strip_and_crop`) | Grayscale $\to$ $5\times 5$ Gaussian blur $\to$ Otsu threshold $\to$ $7\times 7$ elliptical `CLOSE` (2×) & `OPEN` (1×) $\to$ largest contour mask, crop & resize to $224\times 224$ |
+| 2 | **Calibrated 2D Classifier** | Replaced 4-layer CNN with domain-adapted ResNet-50 | [`pipelines/clinical_pipeline.py`](pipelines/clinical_pipeline.py) (`ClinicalResNet50`, `ClinicalFocalLoss`) & [`backend/model.py`](backend/model.py) (`load_model`) | ResNet-50 backbone with two-stage FC head (`2048→256→4`), trained with Class-Weighted Focal Loss ($\gamma=2.0$) & few-shot adaptation (`lr=1e-5`); strict state-dict loading |
+| 3 | **Probability Calibration** | Eliminated overconfident wrong predictions | [`backend/predict.py`](backend/predict.py) (`predict_image`) & [`models/Clinical_Brain_ResNet50_Calibrated.pth`](models/Clinical_Brain_ResNet50_Calibrated.pth) | Divides raw logits by learned scalar temperature (`softmax(output / T)` where $T = 1.2972$) before returning class probabilities |
+| 4 | **Localized Grad-CAM Overlay** | Generated visual saliency heatmaps without Render OOM spikes | [`backend/predict.py`](backend/predict.py) (`get_target_gradcam_layer`, `generate_gradcam`) | Forward hook on `backbone.layer4[-1]` + `torch.autograd.grad(score, feat)` + ReLU + bilinear resize + vectorized NumPy RGBA colormap encoded as Base64 PNG |
+| 5 | **NIfTI Volume Ingestion** | Parsed 3D clinical MRI scans & physical voxel geometry | [`backend/segmentation/pipeline.py`](backend/segmentation/pipeline.py) (`load_nifti_file`, `normalize_intensity`) | Reads `.nii`/`.nii.gz` via `nibabel`, extracts affine matrix & voxel spacing $(dx, dy, dz)$ in mm, applies non-zero intracranial Z-score normalization |
+| 6 | **3D Sliding-Window U-Net** | Segmented tumor subregions across full 3D brain volumes | [`backend/segmentation/pipeline.py`](backend/segmentation/pipeline.py) (`run_sliding_window_inference`) | Runs `64×64×64` sliding-window inference with `50%` overlap (`overlap=0.5`), maps BraTS label `4 → 3` (`0`: BG, `1`: NCR, `2`: ED, `3`: ET) |
+| 7 | **Intracranial Masking** | Suppressed extra-cranial false-positive predictions | [`backend/segmentation/postprocessing.py`](backend/segmentation/postprocessing.py) (`construct_intracranial_mask`, `apply_intracranial_mask`) | Combines active voxels across modalities (`> 0`), runs 3D binary hole filling (`ndimage.binary_fill_holes`), retains largest connected component |
+| 8 | **MPR Slice RGBA Overlays** | Rendered Axial, Coronal & Sagittal overlay images for PACS UI | [`backend/segmentation/pipeline.py`](backend/segmentation/pipeline.py) (`extract_slice_rgba`, `generate_volume_slice_pack`) | Auto-selects focus slice with max tumor area, scales MRI (`1.0%–99.5%` percentiles), paints discrete labels to RGBA PNGs (`NCR`: Red, `ED`: Cyan, `ET`: Yellow) |
+| 9 | **3D Tumor Isosurface Mesh** | Generated interactive WebGL 3D tumor geometry | [`backend/segmentation/surface_mesh.py`](backend/segmentation/surface_mesh.py) (`extract_surface_mesh_from_mask`, `generate_subregion_meshes`) | Runs `skimage.measure.marching_cubes` (`level=0.5`) separately for WT (`{1,2,3}`), TC (`{1,3}`), ET (`{3}`), centered at centroid in mm |
+| 10 | **Preset Cache & Lazy Load** | Prevented slow timeouts and 512MB RAM crashes on Render | [`backend/segmentation/router.py`](backend/segmentation/router.py) (`get_seg_model`, `PRESET_PREDICTION_CACHE`) | Caches 6 benchmark cases in memory for instant response; defers 3D U-Net loading until first `/api/segmentation/predict` call |
+| 11 | **Cloud RAM Optimization** | Kept Docker container comfortably under Render's 512MB limit | [`Dockerfile`](Dockerfile), [`render.yaml`](render.yaml), [`.dockerignore`](.dockerignore), [`backend/main.py`](backend/main.py) | CPU-only PyTorch wheels, `.dockerignore` excludes ~600MB old weights, `TORCH_NUM_THREADS=2`, `MALLOC_TRIM_THRESHOLD_=100000`, `gc.collect()`, `--workers 1` |
+| 12 | **Frontend PACS Routing** | Connected Vercel static UI seamlessly to Render & Localhost | [`frontend/script.js`](frontend/script.js) (`API_BASE` resolver) & [`vercel.json`](vercel.json) | Routes `localhost` to `127.0.0.1:8000`, production Vercel traffic to `https://neuroscan-ai-backend-nsvg.onrender.com`, with `localStorage` override |
+
+---
+
+## 🎨 How Overlays & Segmentation Masks Are Generated
 
 ```mermaid
 flowchart TB
@@ -92,56 +136,38 @@ flowchart TB
 ```
 
 <details>
-<summary><strong>🔬 Step-by-Step: 2D Otsu Skull-Stripping & Grad-CAM Saliency Overlay</strong></summary>
+<summary><strong>🔬 Detailed Walkthrough: 2D Otsu Skull-Stripping & Grad-CAM Saliency Overlay</strong></summary>
 
-Implemented in [`pipelines/clinical_pipeline.py`](pipelines/clinical_pipeline.py) and [`backend/predict.py`](backend/predict.py):
-
-1. **Automated Otsu Skull-Stripping (`SkullStripper.strip_and_crop`):**
-   - Converts the input MRI image to grayscale and applies a $5\times 5$ Gaussian blur.
-   - Computes an adaptive binary mask using **Otsu thresholding**, followed by morphological `CLOSE` (2 iterations) and `OPEN` (1 iteration) with a $7\times 7$ elliptical kernel.
-   - Extracts the largest external contour (brain parenchyma), zeroes out skull bone and background borders to eliminate shortcut learning, crops to the bounding rectangle, and resizes to $224\times 224$.
-2. **Calibrated Inference (`ClinicalResNet50`):**
-   - Runs a ResNet-50 backbone with a two-stage head (`2048 → 256 → 4`) trained with **Class-Weighted Focal Loss ($\gamma = 2.0$)** and **Few-Shot Domain Adaptation** (`lr = 1e-5`).
-   - Applies **Post-Hoc Temperature Scaling** ($T = 1.2972$) to calibrate softmax probabilities (`glioma`, `meningioma`, `notumor`, `pituitary`).
-3. **Memory-Safe Grad-CAM Overlay (`generate_gradcam`):**
-   - Attaches a forward hook on `backbone.layer4[-1]` and computes localized gradients via `torch.autograd.grad` (avoiding full-graph backward overhead).
-   - Pools channel gradients, applies ReLU, bilinearly upsamples to $224\times 224$, and applies a vectorized NumPy RGBA colormap (Cyan $\to$ Purple $\to$ Red/Yellow) returned as a Base64 PNG overlay.
+1. **Preprocessing (`SkullStripper.strip_and_crop` in [`pipelines/clinical_pipeline.py`](pipelines/clinical_pipeline.py)):**
+   - Converts the uploaded MRI to grayscale, applies $5\times 5$ Gaussian smoothing, and computes an adaptive Otsu binary mask.
+   - Cleans the mask with $7\times 7$ elliptical morphological `CLOSE` (2 iterations) and `OPEN` (1 iteration), keeps only the largest external contour (the brain), crops to its bounding box, and resizes to $224\times 224$.
+2. **Calibrated Prediction (`predict_image` in [`backend/predict.py`](backend/predict.py)):**
+   - Passes the tensor through `ClinicalResNet50` and divides logits by $T = 1.2972$ before softmax.
+3. **Grad-CAM Generation (`generate_gradcam` in [`backend/predict.py`](backend/predict.py)):**
+   - Captures the activation map from `backbone.layer4[-1]` via a forward hook and computes localized gradients with `torch.autograd.grad(score, feat)`.
+   - Channel-pools gradients, applies ReLU, upsamples to $224\times 224$, and maps intensity values to an RGBA heatmap PNG returned as a Base64 data URL.
 
 </details>
 
 <details>
-<summary><strong>🧊 Step-by-Step: 3D Segmentation Mask, Multi-Planar Overlays & Marching Cubes Mesh</strong></summary>
+<summary><strong>🧊 Detailed Walkthrough: 3D Segmentation Mask, Multi-Planar Overlays & Marching Cubes Mesh</strong></summary>
 
-Implemented in [`backend/segmentation/pipeline.py`](backend/segmentation/pipeline.py), [`backend/segmentation/postprocessing.py`](backend/segmentation/postprocessing.py), [`backend/segmentation/surface_mesh.py`](backend/segmentation/surface_mesh.py), and [`backend/segmentation/router.py`](backend/segmentation/router.py):
-
-1. **NIfTI Ingestion & Normalization:**
-   - Loads `.nii` / `.nii.gz` volumes with `nibabel`, preserving the RAS+ affine matrix and physical voxel spacing $(dx, dy, dz)$ in mm.
-   - Applies non-zero intracranial Z-score normalization per channel.
-2. **3D Sliding-Window Mask Generation (`run_sliding_window_inference`):**
-   - Runs 3D U-Net inference using `64×64×64` patches with `50%` overlap (`overlap=0.5`).
-   - Constrains predictions inside the intracranial brain boundary (`brain_mask = (mri_vol.data[0] > 0)`), with optional 3D binary hole-filling + largest connected component extraction (`construct_intracranial_mask`).
-   - Maps BraTS label `4 → 3` so discrete mask voxels represent:
-     - `0`: Normal Brain / Background
-     - `1`: Necrotic & Non-Enhancing Core (**NCR/NET**)
-     - `2`: Peritumoral Edema (**ED**)
-     - `3`: Enhancing Tumor (**ET**)
-3. **Multi-Planar RGBA Slice Overlays (`extract_slice_rgba` & `generate_volume_slice_pack`):**
-   - Slices the 3D volume along **Axial (Z)**, **Coronal (Y)**, and **Sagittal (X)** planes and auto-selects the focus slice with the largest tumor cross-section.
-   - Normalizes MRI intensities using robust `1.0%–99.5%` percentiles and renders discrete mask labels into an RGBA PNG overlay:
-     - **NCR/NET (Label 1):** `rgba(255, 69, 58, 210)` (Red)
-     - **ED (Label 2):** `rgba(57, 213, 255, 190)` (Cyan)
-     - **ET (Label 3):** `rgba(255, 214, 10, 225)` (Yellow)
-   - Preset benchmark cases are cached in `PRESET_PREDICTION_CACHE` for instant UI rendering.
-4. **True 3D Isosurface Mesh (`generate_subregion_meshes`):**
-   - Runs `skimage.measure.marching_cubes` (`level=0.5`) separately for **Whole Tumor** (`{1,2,3}`), **Tumor Core** (`{1,3}`), and **Enhancing Tumor** (`{3}`), scaled by $(dx, dy, dz)$ and centered around the geometric centroid for Three.js WebGL rendering.
+1. **Volumetric Preprocessing & Inference ([`backend/segmentation/pipeline.py`](backend/segmentation/pipeline.py)):**
+   - Loads `.nii`/`.nii.gz` via `nibabel`, normalizes non-zero voxels, and runs `64×64×64` sliding-window inference (`overlap=0.5`) constrained by `brain_mask = (mri_vol.data[0] > 0)`.
+2. **Label Semantics & Color Mapping (`extract_slice_rgba`):**
+   - `0`: Normal Brain / Background (Transparent)
+   - `1`: Necrotic & Non-Enhancing Core (**NCR/NET**) $\to$ `rgba(255, 69, 58, 210)` (Red)
+   - `2`: Peritumoral Edema (**ED**) $\to$ `rgba(57, 213, 255, 190)` (Cyan)
+   - `3` (mapped from BraTS `4`): Enhancing Tumor (**ET**) $\to$ `rgba(255, 214, 10, 225)` (Yellow)
+3. **Multi-Planar Focus & 3D Isosurfaces ([`surface_mesh.py`](backend/segmentation/surface_mesh.py)):**
+   - `generate_volume_slice_pack` selects the slice with the largest tumor cross-section in Axial (Z), Coronal (Y), and Sagittal (X) planes.
+   - `generate_subregion_meshes` runs `marching_cubes` (`level=0.5`) for **Whole Tumor** (`{1,2,3}`), **Tumor Core** (`{1,3}`), and **Enhancing Tumor** (`{3}`), returning centered Three.js vertices, faces, normals, and physical volumes in $\text{cm}^3$ and $\text{mm}^3$.
 
 </details>
 
 ---
 
 ## 🧑‍⚕️ Patient Coverage: How Many Patients Were Tested vs. Not
-
-Because NeuroScan AI houses **both** a 2D multi-center classification benchmark and 3D BraTS volumetric segmentation cohorts, patient coverage is tracked transparently across each cohort:
 
 | Cohort / Task | Total Scope | Done (Tested / Executed) | Not Done (Excluded / Quarantined / Pending) | Observed Results |
 | :--- | :---: | :---: | :---: | :--- |
@@ -178,9 +204,9 @@ Because NeuroScan AI houses **both** a 2D multi-center classification benchmark 
 
 ## 📜 GitHub Repository History
 
-NeuroScan AI evolved over **25 commits across 6 engineering phases** — from solving 4-layer CNN shortcut learning (66.69% accuracy) up to a calibrated ResNet-50 (94.67% accuracy), 3D BraTS segmentation, and 512MB cloud deployment.
+NeuroScan AI evolved over **25+ commits across 6 engineering phases** — from solving 4-layer CNN shortcut learning (66.69% accuracy) up to a calibrated ResNet-50 (94.67% accuracy), 3D BraTS segmentation, and 512MB cloud deployment.
 
-👉 **Read the full interactive chronicle (Why it was built + Phase-by-phase breakdown + All 25 Commits):**
+👉 **Read the full interactive chronicle (Why it was built + How the project works + Phase-by-phase breakdown + All Commits):**
 ### ➡️ [**`docs/history/REPO_HISTORY.md`**](docs/history/REPO_HISTORY.md)
 
 <details>
@@ -218,9 +244,13 @@ NeuroScan AI/
 ├── results/                    # 7 multi-center confusion matrices & validation plots
 ├── docs/
 │   ├── history/
-│   │   └── REPO_HISTORY.md     # Complete interactive repository chronicle
+│   │   └── REPO_HISTORY.md     # Complete interactive repository chronicle & runtime flow
 │   └── training_pipeline_audit.md
-├── reports/                    # Stage 4C audit, dataset expansion & experiment logs
+├── reports/
+│   ├── audit/                  # Stage 4C audit report & 4 visual_qc_*.png images
+│   ├── figures/                # BraTS diagnostic overlays & brain-mask comparison plots
+│   ├── baseline/               # Baseline segmentation results
+│   └── dataset_expansion_readiness.md
 ├── scripts/                    # Verification & audit scripts
 ├── tests/                      # FastAPI integration & regression tests
 ├── Dockerfile                  # Render CPU-optimized container (<512MB RAM)

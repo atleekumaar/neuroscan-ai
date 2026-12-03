@@ -7,6 +7,7 @@
 
 > **Interactive Navigation:**
 > [🎯 Why It Was Built](#-why-neuroscan-ai-was-created) ·
+> [⚙️ How the Project Works](#%EF%B8%8F-how-neuroscan-ai-works-end-to-end-architecture--runtime-flow) ·
 > [🗺️ Evolution Timeline](#-evolution-timeline) ·
 > [📖 Phase-by-Phase Chronicle](#-phase-by-phase-what-happened) ·
 > [🧑‍⚕️ Patient Evaluation Ledger](#%EF%B8%8F-patient-evaluation--coverage-ledger) ·
@@ -26,6 +27,64 @@ NeuroScan AI was created to solve two major clinical and engineering gaps in aut
 2. **Bridging 2D Triage to True 3D Volumetric Tumor Segmentation:**
    - A 2D slice classification cannot measure tumor volume ($\text{cm}^3$) or separate **Whole Tumor (WT)**, **Tumor Core (TC)**, and **Enhancing Tumor (ET)** subregions needed for neuro-oncology research and surgical planning.
    - **Goal:** Integrate a **MONAI / PyTorch 3D U-Net** volumetric segmentation engine with **Multi-Planar Reconstruction (Axial, Coronal, Sagittal)**, **RGBA mask overlays**, **Marching Cubes 3D isosurface meshes**, and strict patient-level anti-leakage auditing.
+
+---
+
+## ⚙️ How NeuroScan AI Works (End-to-End Architecture & Runtime Flow)
+
+```mermaid
+flowchart LR
+    UI["Frontend PACS UI\n(frontend/index.html + script.js)"] -->|"API_BASE Resolver\n(Localhost / Render)"| API["FastAPI Server\n(backend/main.py)"]
+    API -->|"/predict (2D Slice)"| P2D["Otsu Skull-Strip\n+ ClinicalResNet50\n+ Grad-CAM"]
+    API -->|"/api/segmentation/predict (3D NIfTI)"| P3D["Lazy 3D U-Net\n+ Sliding Window\n+ MPR Overlays & 3D Mesh"]
+```
+
+<details open>
+<summary><strong>1. Frontend-to-Backend Dynamic Routing (Vercel ↔ Render ↔ Localhost)</strong></summary>
+
+- **Where:** [`frontend/script.js`](../../frontend/script.js) (`API_BASE` resolver) & [`backend/main.py`](../../backend/main.py) (CORS + StaticFiles mount).
+- **How It Works:**
+  1. On page load, `script.js` checks `localStorage.getItem("neuroscan_backend_url")`. If not overridden by the user, `localhost`/`127.0.0.1` routes to `http://127.0.0.1:8000`, while Vercel/production deployments route to `https://neuroscan-ai-backend-nsvg.onrender.com`.
+  2. Clicking the top-right status badge allows overriding the backend URL dynamically in-browser.
+  3. On startup, the UI calls `GET /api/status` and `GET /api/segmentation/status` to display active device (`cpu`/`cuda`), model name, temperature ($T=1.2972$), and segmentation readiness.
+
+</details>
+
+<details open>
+<summary><strong>2. 2D MRI Classification & Explainability Flow (<code>POST /predict</code>)</strong></summary>
+
+- **Where:** [`backend/main.py`](../../backend/main.py) $\to$ [`backend/model.py`](../../backend/model.py) $\to$ [`backend/predict.py`](../../backend/predict.py) $\to$ [`pipelines/clinical_pipeline.py`](../../pipelines/clinical_pipeline.py).
+- **How It Works:**
+  1. **Model Auto-Detection (`load_model`):** Checks `models/Clinical_Brain_ResNet50_Calibrated.pth` first (falls back to `NeuroScan_AI_model.pth`). Detects `model_state`/`temperature` keys, instantiates `ClinicalResNet50` (`backbone.fc`: `2048 → 256 → 4`), loads weights with `strict=True`, and stores `model.temperature` ($T = 1.2972$).
+  2. **Otsu Skull-Stripping (`SkullStripper.strip_and_crop`):** Converts uploaded image to grayscale $\to$ Gaussian blur $(5\times 5)$ $\to$ Otsu binary threshold $\to$ morphological close (2×) & open (1×) with $7\times 7$ elliptical kernel $\to$ extracts largest contour (brain parenchyma), masks out skull/background, crops bounding box, and resizes to $224\times 224$.
+  3. **Calibrated Inference:** Computes `softmax(logits / T)` over `["glioma", "meningioma", "notumor", "pituitary"]`.
+  4. **Localized Grad-CAM (`generate_gradcam`):** Registers a forward hook on `backbone.layer4[-1]`, computes `torch.autograd.grad(score, feat)` (avoiding full-graph backward memory spikes), averages gradients per channel, applies ReLU, upsamples to $224\times 224$, and vectorizes RGBA heatmap colors via NumPy into a Base64 PNG overlay.
+
+</details>
+
+<details open>
+<summary><strong>3. 3D Volumetric Segmentation, Overlays & 3D Mesh Flow (<code>POST /api/segmentation/predict</code>)</strong></summary>
+
+- **Where:** [`backend/segmentation/router.py`](../../backend/segmentation/router.py) $\to$ [`pipeline.py`](../../backend/segmentation/pipeline.py) $\to$ [`postprocessing.py`](../../backend/segmentation/postprocessing.py) $\to$ [`surface_mesh.py`](../../backend/segmentation/surface_mesh.py).
+- **How It Works:**
+  1. **Preset Cache vs. Upload:** If `sample_key` (`case_001`–`case_006`) is passed and cached in `PRESET_PREDICTION_CACHE`, the response is returned immediately. Otherwise, `.nii`/`.nii.gz` is parsed via `nibabel` (`load_nifti_file`), extracting voxel spacing $(dx, dy, dz)$ and affine matrix.
+  2. **Lazy Model Loading (`get_seg_model`):** On Render's 512MB RAM tier, the 3D U-Net (`NeuroScan_Seg3D_UNet.pth`) is not loaded at boot; it loads on first inference call with `gc.collect()`.
+  3. **Sliding-Window Inference & Masking:** Normalizes non-zero intracranial intensities (Z-score), runs `64×64×64` sliding-window inference (`overlap=0.5`), constrains predictions within `brain_mask = (mri_vol.data[0] > 0)`, and maps BraTS label `4 → 3` (`0`: BG, `1`: NCR/NET, `2`: ED, `3`: ET).
+  4. **MPR Overlays & 3D Meshes:**
+     - `generate_volume_slice_pack` & `extract_slice_rgba` slice Axial (Z), Coronal (Y), and Sagittal (X) planes, find the focus slice with maximum tumor area, and encode `1.0%–99.5%` percentile MRI PNGs + RGBA mask overlays.
+     - `generate_subregion_meshes` runs Marching Cubes (`level=0.5`) separately for **WT** (`{1,2,3}`), **TC** (`{1,3}`), and **ET** (`{3}`), returning Three.js-ready vertices, faces, and normals alongside physical volumes in $\text{cm}^3$ and $\text{mm}^3$.
+
+</details>
+
+<details>
+<summary><strong>4. Cloud Production & 512MB RAM Engineering (Render Free Tier)</strong></summary>
+
+- **Where:** [`Dockerfile`](../../Dockerfile), [`render.yaml`](../../render.yaml), [`.dockerignore`](../../.dockerignore), [`backend/main.py`](../../backend/main.py).
+- **How It Works:**
+  - `.dockerignore` excludes ~600 MB of legacy experimental weights (`models/NeuroScan_Seg3D_UNet_*`), keeping only production weights.
+  - `Dockerfile` installs CPU-only PyTorch wheels first (`--index-url https://download.pytorch.org/whl/cpu`), sets `TORCH_NUM_THREADS=2`, `MALLOC_TRIM_THRESHOLD_=100000`, and runs Uvicorn with `--workers 1` so glibc releases heap memory immediately back to Linux.
+
+</details>
 
 ---
 
